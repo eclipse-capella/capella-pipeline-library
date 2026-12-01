@@ -1,22 +1,22 @@
 private def downloadJacocoIfNeeded() {
-    def jacoURL = 'https://repo1.maven.org/maven2/org/jacoco/jacoco/0.8.10/jacoco-0.8.10.zip'
+    def jacoURL = 'https://repo.maven.apache.org/maven2/org/jacoco/jacoco/0.8.15/jacoco-0.8.15.zip'
     def jacoZip = 'jacoco.zip'
     sh """
-        if [ ! -d ${WORKSPACE}/jacoco ]; then
-            curl -k -o ${jacoZip} ${jacoURL}
-            unzip ${jacoZip} -d ${WORKSPACE}/jacoco
-            echo "Jacoco downloaded at ${WORKSPACE}/jacoco" 
+        if ! unzip -p "${WORKSPACE}/jacoco/lib/jacocoagent.jar" META-INF/MANIFEST.MF 2>/dev/null | tr -d '\\r' | grep -Fxq 'Implementation-Version: 0.8.15'; then
+            curl -fL -o "${jacoZip}" "${jacoURL}"
+            unzip -oq "${jacoZip}" -d "${WORKSPACE}/jacoco"
+            echo "Jacoco downloaded at ${WORKSPACE}/jacoco"
         fi
     """
-    sh "ls ${WORKSPACE}/jacoco/lib"
+    sh "ls \"${WORKSPACE}/jacoco/lib\""
 }
 
 def generateJacocoReport() {
-    sh "mvn -Djacoco.dataFile=${WORKSPACE}/jacoco.exec org.jacoco:jacoco-maven-plugin:0.8.10:report"
+    sh "mvn -Djacoco.dataFile=${WORKSPACE}/jacoco.exec org.jacoco:jacoco-maven-plugin:0.8.15:report"
 }
 
 def prepareJacocoAgentSteps() {
-    return " -Djacoco.destFile=${WORKSPACE}/jacoco.exec -Djacoco.append=true org.jacoco:jacoco-maven-plugin:0.8.10:prepare-agent "
+    return " -Djacoco.destFile=${WORKSPACE}/jacoco.exec -Djacoco.append=true org.jacoco:jacoco-maven-plugin:0.8.15:prepare-agent "
 }
 
 def runRcptt(String mvnProfile) {
